@@ -2,7 +2,7 @@
 // Kept tiny and separate because the CSP forbids inline scripts.
 //
 // It is also the single source of truth for reading the saved theme: it exposes
-// `window.dishariTheme`, which site-behavior.marko uses, so both scripts always agree on what
+// `window.dishariTheme`, which site.js uses, so both scripts always agree on what
 // counts as a saved choice (only "light" or "dark"; anything else means "follow the OS").
 (() => {
   "use strict";

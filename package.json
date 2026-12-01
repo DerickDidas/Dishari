@@ -7,9 +7,9 @@
     "build": "marko-run build && node tools/prepare-vercel-output.mjs",
     "preview": "marko-run preview",
     "image:generate": "node tools/make-social-image.mjs",
-    "check": "prettier --check \"src/**/*.{js,marko,json}\" \"tests/**/*.js\" tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json .github/workflows/ci.yml && npm run build",
+    "check": "prettier --check \"src/**/*.{js,marko,json}\" \"public/js/*.js\" \"tests/**/*.js\" tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json .github/workflows/ci.yml && npm run build",
     "test": "node --test tests/*.test.js",
-    "format": "prettier --write \"src/**/*.{js,marko,json}\" \"tests/**/*.js\" tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json .github/workflows/ci.yml"
+    "format": "prettier --write \"src/**/*.{js,marko,json}\" \"public/js/*.js\" \"tests/**/*.js\" tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json .github/workflows/ci.yml"
   },
   "engines": {
     "node": ">=22"

@@ -3,7 +3,7 @@
 
 /* ---------- Tokens ----------
    Every colour is a light-dark() pair. The page follows the OS setting by default;
-   theme-init.js / site-behavior.marko pin a choice via <html data-theme="light|dark">. */
+   theme-init.js / site.js pin a choice via <html data-theme="light|dark">. */
 :root {
   color-scheme: light dark;
 
@@ -291,7 +291,9 @@ address { font-style: normal; }
   display: grid; align-items: center; gap: 40px;
   padding-block: clamp(56px, 9vw, 104px);
 }
-@media (min-width: 900px) { .hero__inner { grid-template-columns: 1.5fr 1fr; } }
+@media (min-width: 900px) {
+  .hero__inner { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr); gap: clamp(40px, 7vw, 88px); }
+}
 .hero__text { container-type: inline-size; min-width: 0; }
 /* Sized from the text column's width (cqi) so the longest phrase always fits on one line. */
 .hero__title { font-size: clamp(1.25rem, 7.6cqi, 3.25rem); letter-spacing: -0.02em; margin-bottom: 20px; }
@@ -303,13 +305,18 @@ address { font-style: normal; }
 .hero__lead { font-size: 1.1875rem; color: var(--ink-muted); max-width: 52ch; margin: 0 0 28px; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.hero__facts { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px clamp(20px, 5vw, 40px); margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.hero__impact { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.hero__impact > .eyebrow { margin-bottom: 12px; }
+.hero__facts { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px clamp(20px, 5vw, 40px); margin: 0; }
 .hero__facts dt { font-size: 1.75rem; font-weight: 800; line-height: 1.1; color: var(--accent-strong); }
 .hero__facts dd { margin: 0; font-size: 0.875rem; line-height: 1.35; color: var(--ink-muted); }
+@media (min-width: 900px) {
+  .hero__facts { grid-template-columns: 1fr; gap: 0; }
+  .hero__facts div { padding-block: 16px; }
+  .hero__facts div + div { border-top: 1px solid var(--line); }
+  .hero__facts dt { font-size: 2rem; }
+}
 @media (max-width: 480px) { .hero__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero__facts dt { font-size: 1.5rem; } }
-
-.hero__logo { width: 100%; max-width: 300px; height: auto; justify-self: center; }
-@media (max-width: 899px) { .hero__logo { display: none; } } /* the header already shows it */
 
 /* ---------- Cards ---------- */
 .card {
