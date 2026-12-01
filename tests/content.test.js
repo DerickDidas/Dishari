@@ -6,6 +6,8 @@ import content from "../src/content.json" with { type: "json" };
 import { getPageMetadata } from "../src/page-metadata.js";
 import homeMetadata from "../src/routes/+meta.js";
 import { setErrorPageMetadata } from "../src/routes/+middleware.js";
+import { phoneLinks } from "../src/lib/phone.js";
+import { hasIcon } from "../src/lib/icons.js";
 
 const { projects, serviceAreas, site, trainings } = content;
 
@@ -14,7 +16,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 test("organisation identity and contact details are present", () => {
   assert.equal(site.name, "Dishari");
   assert.equal(site.establishedYear, 2001);
-  assert.equal(site.phoneE164, "+8801864272727");
+  assert.equal("phoneE164" in site, false);
   assert.equal(site.email, "info@dishari.orgs.bd");
   assert.ok(site.summary.length >= 100 && site.summary.length <= 160);
 });
@@ -77,4 +79,16 @@ test("error page metadata does not claim the homepage", async () => {
   assert.equal(homepage.title, "Dishari · Dream of New Earth");
   assert.equal(homepage.canonicalUrl, "https://dishari.orgs.bd/");
   assert.equal(homepage.ogUrl, "https://dishari.orgs.bd/");
+});
+
+test("phone links are derived from the displayed number", () => {
+  assert.deepEqual(phoneLinks(site.phone), {
+    tel: "+8801864272727",
+    whatsapp: "8801864272727",
+  });
+});
+
+test("icon names are recognized only when the icon is supported", () => {
+  assert.equal(hasIcon("phone"), true);
+  assert.equal(hasIcon("not-an-icon"), false);
 });
