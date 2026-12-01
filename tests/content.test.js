@@ -12,7 +12,7 @@ test("organisation identity and contact details are present", () => {
   assert.equal(site.name, "Dishari");
   assert.equal(site.establishedYear, 2001);
   assert.equal(site.phoneE164, "+8801864272727");
-  assert.equal(site.email, "dishari.org2023@gmail.com");
+  assert.equal(site.email, "info@dishari.orgs.bd");
   assert.ok(site.summary.length >= 100 && site.summary.length <= 160);
 });
 

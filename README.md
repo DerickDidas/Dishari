@@ -93,6 +93,12 @@ The canonical URL and Open Graph image point to `https://dishari.orgs.bd/`. Verc
 the generated Build Output routes apply security headers to page and asset responses, including
 404s. Keep secrets out of the repository; this site currently needs no environment variables.
 
+## Domain email
+
+The public contact address is `info@dishari.orgs.bd`, configured in `src/content.json`.
+For the Zoho Mail DNS setup, the five-record limit, provider changes and end-to-end mail checks,
+see [`docs/email-setup.md`](docs/email-setup.md).
+
 ## Project layout
 
 ```text
