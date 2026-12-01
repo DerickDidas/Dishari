@@ -1,11 +1,5 @@
-<script>
-  const signal = $signal;
-  const cleanups = [];
-  const listen = (target, event, handler, options) => {
-    target.addEventListener(event, handler, options);
-    cleanups.push(() => target.removeEventListener(event, handler, options));
-  };
-  signal.onabort = () => cleanups.forEach((cleanup) => cleanup());
+(() => {
+  "use strict";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -17,11 +11,13 @@
       nav.classList.toggle("is-open", open);
     };
 
-    listen(toggle, "click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-    listen(nav, "click", (event) => {
+    toggle.addEventListener("click", () =>
+      setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+    );
+    nav.addEventListener("click", (event) => {
       if (event.target.closest("a")) setOpen(false);
     });
-    listen(document, "keydown", (event) => {
+    document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && nav.classList.contains("is-open")) {
         setOpen(false);
         toggle.focus();
@@ -33,7 +29,7 @@
   if (header) {
     const updateShadow = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
     updateShadow();
-    listen(window, "scroll", updateShadow, { passive: true });
+    window.addEventListener("scroll", updateShadow, { passive: true });
   }
 
   const themeButton = document.querySelector("[data-theme-toggle]");
@@ -50,7 +46,7 @@
     themeButton.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => themeButton.classList.add("is-ready")));
 
-    listen(themeButton, "click", () => {
+    themeButton.addEventListener("click", () => {
       const theme = root.dataset.theme === "dark" ? "light" : "dark";
       applyTheme(theme);
       try {
@@ -60,7 +56,7 @@
       }
     });
 
-    listen(systemDark, "change", (event) => {
+    systemDark.addEventListener("change", (event) => {
       if (!themeApi.readSavedTheme()) applyTheme(event.matches ? "dark" : "light");
     });
   }
@@ -81,24 +77,21 @@
 
       if (reducedMotion) {
         let index = 0;
-        const interval = setInterval(() => {
+        setInterval(() => {
           index = (index + 1) % phrases.length;
           target.textContent = phrases[index];
         }, 4000);
-        cleanups.push(() => clearInterval(interval));
       } else {
         target.classList.add("is-typing");
         void (async () => {
           let index = 0;
-          while (!signal.aborted) {
+          while (true) {
             await sleep(2200);
-            if (signal.aborted) break;
 
             const current = phrases[index];
             for (let count = current.length; count >= 0; count--) {
               target.textContent = current.slice(0, count);
               await sleep(45);
-              if (signal.aborted) return;
             }
 
             index = (index + 1) % phrases.length;
@@ -106,11 +99,10 @@
             for (let count = 1; count <= next.length; count++) {
               target.textContent = next.slice(0, count);
               await sleep(85);
-              if (signal.aborted) return;
             }
           }
         })();
       }
     }
   }
-</script>
+})();

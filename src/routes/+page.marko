@@ -19,6 +19,9 @@ import content from "../content.json" with { type: "json" };
         </a>
         <a class="btn btn--outline" href="#contact">Get in touch</a>
       </div>
+    </div>
+    <aside class="hero__impact" aria-label="Dishari at a glance">
+      <p class="eyebrow">At a glance</p>
       <dl class="hero__facts">
         <div>
           <dt>${new Date().getFullYear() - content.site.establishedYear}+</dt>
@@ -33,18 +36,7 @@ import content from "../content.json" with { type: "json" };
           <dd>training programmes</dd>
         </div>
       </dl>
-    </div>
-    <img
-      class="hero__logo"
-      src="/img/logo.png"
-      alt=(
-        content.site.name +
-        " logo: hands holding a seedling beneath a leaf, established " +
-        content.site.establishedYear
-      )
-      width="405"
-      height="574"
-    >
+    </aside>
   </div>
   <html-script id="hero-phrases" type="application/json">${
     JSON.stringify(content.site.heroPhrases)

@@ -1,4 +1,4 @@
-// Browser test for the light/dark theme logic (theme-init.js + site-behavior.marko), driven over
+// Browser test for the light/dark theme logic (theme-init.js + site.js), driven over
 // the Chrome DevTools Protocol. Node 22+, no dependencies.
 //
 // It emulates OS colour-scheme changes and checks that:
