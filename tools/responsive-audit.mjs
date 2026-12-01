@@ -11,8 +11,8 @@
 // Exit codes: 0 = no issues, 1 = layout issues found, 2 = usage error or the audit
 // could not run. Chrome is always shut down and its temporary profile removed,
 // even when the audit fails partway.
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { launchChrome, removeProfile, stopChrome } from "./chrome-process.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getCspViolation } from "./csp-console.mjs";
@@ -43,10 +43,10 @@ let ws;
 async function main() {
   // Port 0 lets Chrome pick a free port, so parallel or leftover runs never collide.
   // Chrome writes the chosen port to <profile>/DevToolsActivePort.
-  chrome = spawn(chromeBin, [
+  chrome = launchChrome(chromeBin, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
-  ], { stdio: "ignore" });
+  ]);
   const chromeExited = new Promise((_, reject) => {
     chrome.once("error", (err) => reject(new Error(`could not start Chrome: ${err.message}`)));
     chrome.once("exit", (code) => reject(new Error(`Chrome exited early (code ${code})`)));
@@ -233,16 +233,7 @@ try {
   process.exitCode = 2;
 } finally {
   try { ws?.close(); } catch { /* already closed */ }
-  if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
-    // kill() only sends the signal. Wait for Chrome to actually exit (max 5s) before
-    // deleting its profile, or it may still be writing files there (ENOTEMPTY).
-    const exited = new Promise((resolve) => chrome.once("exit", resolve));
-    chrome.kill();
-    await Promise.race([exited, sleep(5000)]);
-  }
-  try {
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch (err) {
-    console.error(`Warning: could not remove temporary profile ${profile}: ${err.message}`);
-  }
+  // Stop Chrome and its helper processes before deleting the profile (see chrome-process.mjs).
+  await stopChrome(chrome);
+  removeProfile(profile);
 }
