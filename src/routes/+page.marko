@@ -1,4 +1,5 @@
 import content from "../content.json" with { type: "json" };
+import { dhakaYear } from "../lib/date.js";
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__inner">
@@ -21,7 +22,7 @@ import content from "../content.json" with { type: "json" };
       </div>
       <dl class="hero__facts">
         <div>
-          <dt>${new Date().getFullYear() - content.site.establishedYear}+</dt>
+          <dt>${dhakaYear() - content.site.establishedYear}+</dt>
           <dd>years of service</dd>
         </div>
         <div>
