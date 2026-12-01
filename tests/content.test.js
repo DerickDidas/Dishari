@@ -3,6 +3,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import content from "../src/content.json" with { type: "json" };
+import { getPageMetadata } from "../src/page-metadata.js";
+import homeMetadata from "../src/routes/+meta.js";
+import { setErrorPageMetadata } from "../src/routes/+middleware.js";
 
 const { projects, serviceAreas, site, trainings } = content;
 
@@ -51,4 +54,27 @@ test("social preview is an opaque-sized PNG under 300 KB", () => {
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
   assert.ok(statSync(path).size < 300 * 1024);
+});
+
+test("error page metadata does not claim the homepage", async () => {
+  const notFound = getPageMetadata("", {});
+  assert.equal(notFound.title, "Page not found · Dishari");
+  assert.equal(notFound.canonicalUrl, undefined);
+  assert.equal(notFound.ogUrl, undefined);
+
+  const context = {
+    meta: homeMetadata,
+    render: (_template, _input, init) => init,
+  };
+  await setErrorPageMetadata(context, () => context.render(null, null, { status: 500 }));
+
+  const serverError = getPageMetadata("/", context.meta);
+  assert.equal(serverError.title, "Server error · Dishari");
+  assert.equal(serverError.canonicalUrl, undefined);
+  assert.equal(serverError.ogUrl, undefined);
+
+  const homepage = getPageMetadata("/", homeMetadata);
+  assert.equal(homepage.title, "Dishari · Dream of New Earth");
+  assert.equal(homepage.canonicalUrl, "https://dishari.orgs.bd/");
+  assert.equal(homepage.ogUrl, "https://dishari.orgs.bd/");
 });
