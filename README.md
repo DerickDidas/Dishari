@@ -12,8 +12,8 @@ accounts or forms.
 - **Responsive and accessible:** semantic HTML, keyboard focus, reduced-motion support and
   layouts audited from 320 to 1440 pixels.
 - **Light and dark themes:** follows the visitor's OS by default, with a day/night switch.
-- **Progressive enhancement:** the main content works without JavaScript; Marko owns the page
-  interactions and the theme bootstrap remains a tiny early script to prevent a theme flash.
+- **Progressive enhancement:** the main content works without JavaScript; same-origin scripts
+  add the navigation, theme and hero interactions. The theme bootstrap runs before first paint.
 - **Secure by default:** same-origin CSP and security headers, no third-party fonts, scripts or
   CDNs.
 
@@ -39,8 +39,9 @@ npm test
 
 `npm run format` formats Marko, build tooling, docs and CI configuration. `npm run check` checks formatting
 and builds the production Vercel output. `npm test` checks the content data and required image
-assets. For visual or CSS changes, run the responsive and theme checks against a
-local dev server (Node 22+, no additional npm packages):
+assets. CI also serves the production output with its configured security headers and runs the
+theme and responsive browser checks in headless Chrome. For local visual or CSS checks, run them
+against a dev server (Node 22+, no additional npm packages):
 
 ```bash
 node tools/responsive-audit.mjs /path/to/chrome http://127.0.0.1:3000/ /tmp/dishari-shots
@@ -64,17 +65,17 @@ changed and why. Do not merge your own pull request.
 
 ## Editing site content
 
-| To change…                              | Edit                                                          |
-| --------------------------------------- | ------------------------------------------------------------- |
-| Contact details, mission, hero phrases  | `site` in `src/content.json`                                  |
-| Services, projects, training programmes | `serviceAreas`, `projects`, `trainings` in `src/content.json` |
-| Page structure                          | `src/routes/+page.marko`                                      |
-| Header behavior                         | `src/tags/site-behavior.marko`                                |
-| Document, metadata, header and footer   | `src/routes/+layout.marko`                                    |
-| Icons                                   | `src/tags/icon.marko`                                         |
-| Styles and colour tokens                | `public/css/site.css`                                         |
-| Theme bootstrap                         | `public/js/theme-init.js`                                     |
-| Images and favicons                     | `public/img/` and `public/`                                   |
+| To change…                               | Edit                                                          |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| Contact details, mission, hero phrases   | `site` in `src/content.json`                                  |
+| Services, projects, training programmes  | `serviceAreas`, `projects`, `trainings` in `src/content.json` |
+| Page structure                           | `src/routes/+page.marko`                                      |
+| Navigation, theme switch and hero motion | `public/js/site.js`                                           |
+| Document, metadata, header and footer    | `src/routes/+layout.marko`                                    |
+| Icons                                    | `src/tags/icon.marko`                                         |
+| Styles and colour tokens                 | `public/css/site.css`                                         |
+| Theme bootstrap                          | `public/js/theme-init.js`                                     |
+| Images and favicons                      | `public/img/` and `public/`                                   |
 
 Colours in `site.css` are semantic `light-dark()` tokens. Use or add tokens rather than
 hard-coding component colours. Keep the day/night switch's illustrative colours as its existing
@@ -112,11 +113,10 @@ src/
     healthz+handler.js   uptime-check endpoint
   tags/
     icon.marko           reusable inline SVG icons
-    site-behavior.marko  theme, navigation and hero interactions
 public/
   css/                   site.css and no-JavaScript fallback
   img/                   logo, photographs, icons and link preview
-  js/                    theme and progressive enhancements
+  js/                    theme bootstrap and CSP-safe progressive enhancements
   favicon.ico, robots.txt
 tools/                   image generator, browser audits and Vercel headers setup
 .github/workflows/       Node/Marko CI

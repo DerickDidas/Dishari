@@ -1,1 +1,6 @@
-export const GET = Run.GET(() => new Response("ok"));
+export const GET = Run.GET(
+  () =>
+    new Response("ok", {
+      headers: { "content-type": "text/plain", "cache-control": "no-store" },
+    }),
+);

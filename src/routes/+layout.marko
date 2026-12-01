@@ -1,5 +1,8 @@
 import content from "../content.json" with { type: "json" };
 import { dhakaYear } from "../lib/date.js";
+import { getPageMetadata } from "../page-metadata.js";
+
+<const/pageMetadata=getPageMetadata($global.route, $global.meta)>
 
 <!doctype html>
 <html lang="en">
@@ -9,14 +12,18 @@ import { dhakaYear } from "../lib/date.js";
     <meta name="description" content=content.site.summary>
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#078a35">
-    <title>${content.site.name} · ${content.site.tagline}</title>
-    <link rel="canonical" href="https://dishari.orgs.bd/">
+    <title>${pageMetadata.title}</title>
+    <if=pageMetadata.canonicalUrl>
+      <link rel="canonical" href=pageMetadata.canonicalUrl>
+    </if>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content=content.site.name>
     <meta property="og:locale" content="en_GB">
-    <meta property="og:title" content=content.site.name + " · " + content.site.tagline>
+    <meta property="og:title" content=pageMetadata.title>
     <meta property="og:description" content=content.site.summary>
-    <meta property="og:url" content="https://dishari.orgs.bd/">
+    <if=pageMetadata.ogUrl>
+      <meta property="og:url" content=pageMetadata.ogUrl>
+    </if>
     <meta property="og:image" content="https://dishari.orgs.bd/img/social-preview.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
@@ -33,7 +40,7 @@ import { dhakaYear } from "../lib/date.js";
       )
     >
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content=content.site.name + " · " + content.site.tagline>
+    <meta name="twitter:title" content=pageMetadata.title>
     <meta name="twitter:description" content=content.site.summary>
     <meta name="twitter:image" content="https://dishari.orgs.bd/img/social-preview.png">
     <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -150,6 +157,6 @@ import { dhakaYear } from "../lib/date.js";
         </ul>
       </div>
     </footer>
-    <site-behavior/>
+    <html-script src="/js/site.js" defer/>
   </body>
 </html>
