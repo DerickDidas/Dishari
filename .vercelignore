@@ -1,11 +1,8 @@
-# Keep local-only files out of `vercel deploy` uploads.
+# Only deploy Marko source and public assets; omit local build and environment files.
+node_modules/
+dist/
 .venv/
 venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-staticfiles/
 .env
 .env.*
 .vscode/
