@@ -7,10 +7,11 @@
 //   - with nothing saved, the site follows the OS live
 //   - clicking the switch applies, saves and persists the choice, and updates aria-checked
 //
-// Usage (with the dev server running). Exits non-zero if any check fails:
+// Usage. Exits non-zero if any check fails:
 //   node tools/theme-test.mjs <chrome-binary> http://127.0.0.1:8000/
 // Exit codes: 0 all checks passed, 1 a check failed or the test could not run, 2 usage error.
 // Chrome is always shut down and its temporary profile removed.
+import { getCspViolation } from "./csp-console.mjs";
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +29,7 @@ try {
   for (let i=0;i<75;i++){try{const port=readFileSync(join(profile,"DevToolsActivePort"),"utf8").split("\n")[0].trim(); t=await (await fetch(`http://127.0.0.1:${port}/json`)).json();break;}catch{await sleep(200);}}
   if (!t) throw new Error("Chrome did not start within 15s");
   const ws=new WebSocket(t.find(x=>x.type==="page").webSocketDebuggerUrl); await new Promise(r=>ws.addEventListener("open",r,{once:true}));
-  let id=0; const pend=new Map(); ws.addEventListener("message",e=>{const m=JSON.parse(e.data); if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);}});
+  let id=0; const pend=new Map(), cspViolations=[]; ws.addEventListener("message",e=>{const m=JSON.parse(e.data); if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);} else if(m.method==="Log.entryAdded"){const violation=getCspViolation(m.params.entry); if(violation)cspViolations.push(violation);}});
   const send=(method,params={})=>new Promise(r=>{const i=++id;pend.set(i,m=>r(m.result));ws.send(JSON.stringify({id:i,method,params}));});
   const ev=async(expr)=>(await send("Runtime.evaluate",{expression:expr,returnByValue:true,awaitPromise:true})).result.value;
   const os=(v)=>send("Emulation.setEmulatedMedia",{features:[{name:"prefers-color-scheme",value:v}]});
@@ -38,6 +39,7 @@ try {
     await ev(saved===null?"localStorage.removeItem('theme')":`localStorage.setItem('theme', ${JSON.stringify(saved)})`);
     await send("Page.reload",{}); await sleep(800); };
 
+  await send("Log.enable");
   await load("auto","light");
   check('saved "auto" (invalid), OS light → initial', await theme(), "light");
   await os("dark"); await sleep(200);
@@ -59,6 +61,8 @@ try {
   check("after reload → choice persists", await theme(), "light");
   await os("dark"); await sleep(200);
   check("after explicit choice, OS changes → ignored", await theme(), "light");
+  if(cspViolations.length) console.error(cspViolations.join("\n"));
+  check("production page has no CSP violations", cspViolations.length, 0);
   ws.close();
 } catch (err) {
   console.error(`Theme test could not run: ${err.message}`);

@@ -39,8 +39,9 @@ npm test
 
 `npm run format` formats Marko, build tooling, docs and CI configuration. `npm run check` checks formatting
 and builds the production Vercel output. `npm test` checks the content data and required image
-assets. For visual or CSS changes, run the responsive and theme checks against a
-local dev server (Node 22+, no additional npm packages):
+assets. CI also serves the production output with its configured security headers and runs the
+theme and responsive browser checks in headless Chrome. For local visual or CSS checks, run them
+against a dev server (Node 22+, no additional npm packages):
 
 ```bash
 node tools/responsive-audit.mjs /path/to/chrome http://127.0.0.1:3000/ /tmp/dishari-shots

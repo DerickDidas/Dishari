@@ -5,7 +5,7 @@
 // the smallest rendered font, that every hero phrase fits on one line, and that
 // the mobile menu opens, stays on screen and closes after choosing a link.
 //
-// Usage (with the dev server running):
+// Usage:
 //   node tools/responsive-audit.mjs <chrome-binary> http://127.0.0.1:8000/ <screenshot-dir>
 //
 // Exit codes: 0 = no issues, 1 = layout issues found, 2 = usage error or the audit
@@ -15,6 +15,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getCspViolation } from "./csp-console.mjs";
 
 const USAGE = "Usage: node tools/responsive-audit.mjs <chrome-binary> <url> <screenshot-dir>";
 const WIDTHS = [320, 360, 375, 390, 414, 768, 820, 1024, 1280, 1440];
@@ -77,10 +78,17 @@ async function main() {
   let seq = 0;
   const pending = new Map();
   const events = [];
+  const cspViolations = [];
   ws.addEventListener("message", (e) => {
     const msg = JSON.parse(e.data);
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
-    else if (msg.method) events.push(msg);
+    else if (msg.method) {
+      events.push(msg);
+      if (msg.method === "Log.entryAdded") {
+        const violation = getCspViolation(msg.params.entry);
+        if (violation) cspViolations.push(violation);
+      }
+    }
   });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     if (ws.readyState !== WebSocket.OPEN) return reject(new Error(`${method}: DevTools connection closed`));
@@ -96,6 +104,7 @@ async function main() {
 
   await send("Page.enable");
   await send("Runtime.enable");
+  await send("Log.enable");
 
   const MEASURE = `(() => {
     const vw = document.documentElement.clientWidth;
@@ -203,14 +212,22 @@ async function main() {
     if (problems.length) widthsWithIssues++;
   }
 
-  return widthsWithIssues;
+  if (cspViolations.length) {
+    console.error(`CSP violations:\n${cspViolations.join("\n")}`);
+  } else {
+    console.log("CSP: no violations.");
+  }
+
+  return { widthsWithIssues, cspViolations };
 }
 
 // --- Run, always cleaning up -------------------------------------------------------
 try {
-  const widthsWithIssues = await main();
-  console.log(widthsWithIssues ? `\n${widthsWithIssues} width(s) with issues.` : "\nAll widths passed.");
-  process.exitCode = widthsWithIssues ? 1 : 0;
+  const { widthsWithIssues, cspViolations } = await main();
+  const failed = widthsWithIssues > 0 || cspViolations.length > 0;
+  if (widthsWithIssues) console.log(`\n${widthsWithIssues} width(s) with layout issues.`);
+  if (!failed) console.log("\nAll widths and CSP checks passed.");
+  process.exitCode = failed ? 1 : 0;
 } catch (err) {
   console.error(`Audit failed: ${err.message}`);
   process.exitCode = 2;
