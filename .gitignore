@@ -1,26 +1,23 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
+# Node and Marko Run
+node_modules/
+dist/
+.vercel/
+*.log
 
-# Django
-/db.sqlite3
-/db.sqlite3-journal
-/media/
-/staticfiles/
-
-# Environment
+# Environment and credentials
 .env
 .env.*
 !.env.example
+/db.sqlite3
+/db.sqlite3-journal
 
 # Editors / OS
 .vscode/
 .idea/
 .DS_Store
+
+# Optional Python image-generation utility
+__pycache__/
+*.py[cod]
+.venv/
+venv/
