@@ -82,11 +82,12 @@ exception. The logo is the original full mark and wordmark; do not recolour, cro
 
 ## Vercel deployment
 
-The `@marko/run-adapter-vercel` package is installed and auto-discovered. `npm run build` creates
-a Vercel Build Output API deployment in `.vercel/output`, including a Node.js server function for
-Marko Run routes and CDN assets. In the existing Vercel project, set the build command to
-`npm run build`; no output-directory override or Vercel CLI deployment is needed. Vercel's Git
-integration can continue deploying reviewed branches as previews and `master` as production.
+The `@marko/run-adapter-vercel` package is installed and auto-discovered. Root `vercel.json`
+selects Vercel's “Other” preset and runs `npm run build`, overriding any old framework preset in
+the project settings. The build creates a Vercel Build Output API deployment in `.vercel/output`,
+including a Node.js server function for Marko Run routes and CDN assets. No output-directory
+override or Vercel CLI deployment is needed. Vercel's Git integration can continue deploying
+reviewed branches as previews and `master` as production.
 
 The canonical URL and Open Graph image point to `https://dishari.orgs.bd/`. Vercel supplies HTTPS;
 the generated Build Output routes apply security headers to page and asset responses, including
