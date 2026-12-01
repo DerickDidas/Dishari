@@ -297,6 +297,7 @@ address { font-style: normal; }
 .hero__text { container-type: inline-size; min-width: 0; }
 /* Sized from the text column's width (cqi) so the longest phrase always fits on one line. */
 .hero__title { font-size: clamp(1.25rem, 7.6cqi, 3.25rem); letter-spacing: -0.02em; margin-bottom: 20px; }
+@media (max-width: 480px) { .hero__title { font-size: clamp(1.125rem, 6cqi, 3.25rem); } }
 /* Each rotating phrase stays on one line, so the hero never changes shape while typing.
    The cqi-based title size keeps the longest phrase within the column down to ~280px. */
 .hero__phrase { display: block; color: var(--accent); white-space: nowrap; min-height: 1.2em; }
