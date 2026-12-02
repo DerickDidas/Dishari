@@ -20,17 +20,40 @@ const fallbackHtml = `<!doctype html>
   </body>
 </html>`;
 
+function acceptsHtml(accept) {
+  let bestSpecificity = -1;
+  let bestQuality = 0;
+
+  for (const range of accept.split(",")) {
+    const [mediaType, ...parameters] = range.trim().toLowerCase().split(";");
+    const specificity =
+      mediaType === "text/html" ? 2 : mediaType === "text/*" ? 1 : mediaType === "*/*" ? 0 : -1;
+    if (specificity === -1) continue;
+
+    const qualityParameter = parameters.find((parameter) => /^\s*q\s*=/.test(parameter));
+    const quality = qualityParameter ? Number(qualityParameter.split("=")[1].trim()) : 1;
+    if (!Number.isFinite(quality) || quality < 0 || quality > 1) continue;
+
+    if (specificity > bestSpecificity) {
+      bestSpecificity = specificity;
+      bestQuality = quality;
+    } else if (specificity === bestSpecificity) {
+      bestQuality = Math.max(bestQuality, quality);
+    }
+  }
+
+  return bestQuality > 0;
+}
+
 function errorResponse(context, error) {
   console.error(`Failed to render ${context.method} ${context.url.pathname}`, error);
 
-  const acceptsHtml = (context.request.headers.get("accept") ?? "")
-    .toLowerCase()
-    .includes("text/html");
+  const htmlAccepted = acceptsHtml(context.request.headers.get("accept") ?? "");
 
-  return new Response(acceptsHtml ? fallbackHtml : "Internal Server Error", {
+  return new Response(htmlAccepted ? fallbackHtml : "Internal Server Error", {
     status: 500,
     headers: {
-      "content-type": acceptsHtml ? "text/html; charset=utf-8" : "text/plain; charset=utf-8",
+      "content-type": htmlAccepted ? "text/html; charset=utf-8" : "text/plain; charset=utf-8",
       "cache-control": "no-store",
       vary: "Accept",
     },

@@ -183,6 +183,17 @@ test("error middleware logs failures and negotiates the fallback response", asyn
     assert.equal(textResponse.status, 500);
     assert.match(textResponse.headers.get("content-type"), /text\/plain/);
     assert.equal(await textResponse.text(), "Internal Server Error");
+
+    for (const accept of ["text/html;q=0, application/json", "text/html;q=0, */*;q=1"]) {
+      const declinedHtmlContext = createMiddlewareContext(accept);
+      const declinedHtmlResponse = await setErrorPageMetadata(declinedHtmlContext, () => {
+        throw new Error("private handler details");
+      });
+
+      assert.match(declinedHtmlResponse.headers.get("content-type"), /text\/plain/);
+      assert.equal(await declinedHtmlResponse.text(), "Internal Server Error");
+    }
+
     assert.ok(loggedErrors.some((args) => args.includes(htmlError)));
     assert.ok(loggedErrors.some((args) => args.includes(textError)));
   } finally {
